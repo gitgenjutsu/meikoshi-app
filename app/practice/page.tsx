@@ -8,6 +8,7 @@ import ScoreReviewModal from "@/components/jlpt/ScoreReviewModal";
 import ClassroomDrillsHub from "@/components/ClassroomDrillsHub";
 import FormPracticeDashboard from "@/components/FormPracticeDashboard";
 import ReadingPracticeViewer from "@/components/ReadingPracticeViewer";
+import SentenceScrambleDrill from "@/components/SentenceScrambleDrill";
 
 type JLPTLevel = "N5" | "N4" | "N3" | "N2" | "N1";
 type PracticeMode = "VOCABULARY" | "KANJI" | "GRAMMAR" | "FULL_EXAM";
@@ -16,7 +17,8 @@ type ViewState =
   | "CLASSROOM_HUB"
   | "CONJUGATIONS_HUB"
   | "QUIZ"
-  | "READING_HUB";
+  | "READING_HUB"
+  | "SCRAMBLE_HUB";
 
 interface LevelConfig {
   level: JLPTLevel;
@@ -297,6 +299,19 @@ function PracticePageContent() {
                       Real notices, chats, flyers & situational questions
                     </p>
                   </button>
+
+                  <button
+                    onClick={() => setView("SCRAMBLE_HUB")}
+                    className="p-5 bg-gradient-to-br from-purple-50 to-fuchsia-50 border border-purple-200 rounded-xl hover:border-purple-500 hover:shadow-md transition text-left"
+                  >
+                    <div className="text-xl mb-1">🧩</div>
+                    <h3 className="font-bold text-purple-900">
+                      Sentence Scramble (★)
+                    </h3>
+                    <p className="text-xs text-purple-600 mt-1">
+                      Master particle order & {selectedLevel} grammar structure
+                    </p>
+                  </button>
                 </div>
               </div>
             )}
@@ -320,6 +335,13 @@ function PracticePageContent() {
         {/* VIEW 4: READING HUB */}
         {view === "READING_HUB" && selectedLevel && (
           <ReadingPracticeViewer
+            selectedLevel={selectedLevel}
+            onClose={() => setView("MAIN")}
+          />
+        )}
+
+        {view === "SCRAMBLE_HUB" && selectedLevel && (
+          <SentenceScrambleDrill
             selectedLevel={selectedLevel}
             onClose={() => setView("MAIN")}
           />
