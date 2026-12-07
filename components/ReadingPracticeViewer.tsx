@@ -1,5 +1,6 @@
 "use client";
 
+import PeekableRuby, { FuriganaMode } from "@/lib/PeekableRuby";
 import React, { useState, useEffect } from "react";
 
 export interface VocabularyItem {
@@ -30,15 +31,14 @@ export interface ReadingPassage {
 }
 
 interface ReadingPracticeViewerProps {
-  selectedLevel: string; // Passed from PracticePage
+  selectedLevel: string;
   onClose: () => void;
 }
 
-function renderFuriganaText(text?: string, showFurigana: boolean = true) {
+function renderFuriganaText(text?: string, mode: FuriganaMode = "PEEK") {
   if (!text) return null;
-  if (!showFurigana) return text.replace(/\[.*?\]/g, "");
 
-  const regex = /([\u4e00-\u9faf\u3400-\u4dbf]+)\[(.*?)\]/g;
+  const regex = /([\u4e00-\u9faf\u3400-\u4dbf]+)[\[\(](.*?)[\]\)]/g;
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -49,19 +49,22 @@ function renderFuriganaText(text?: string, showFurigana: boolean = true) {
     }
     const kanji = match[1];
     const reading = match[2];
+
     parts.push(
-      <ruby key={match.index} className="inline-flex flex-col items-center">
-        {kanji}
-        <rt className="text-[10px] text-blue-600 font-normal leading-none select-none">
-          {reading}
-        </rt>
-      </ruby>,
+      <PeekableRuby
+        key={`${match.index}-${kanji}`}
+        kanji={kanji}
+        reading={reading}
+        mode={mode}
+      />,
     );
     lastIndex = regex.lastIndex;
   }
+
   if (lastIndex < text.length) {
     parts.push(text.substring(lastIndex));
   }
+
   return <>{parts}</>;
 }
 
@@ -71,10 +74,16 @@ export default function ReadingPracticeViewer({
 }: ReadingPracticeViewerProps) {
   const [passage, setPassage] = useState<ReadingPassage | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [showFurigana, setShowFurigana] = useState<boolean>(true);
+  const [furiganaMode, setFuriganaMode] = useState<FuriganaMode>("PEEK");
   const [showTranslation, setShowTranslation] = useState<boolean>(false);
   const [userAnswers, setUserAnswers] = useState<{ [qId: string]: number }>({});
   const [submitted, setSubmitted] = useState<boolean>(false);
+
+  const cycleFuriganaMode = () => {
+    setFuriganaMode((prev) =>
+      prev === "PEEK" ? "ON" : prev === "ON" ? "OFF" : "PEEK",
+    );
+  };
 
   const fetchPassage = async (forceNew: boolean = false) => {
     setLoading(true);
@@ -97,7 +106,6 @@ export default function ReadingPracticeViewer({
     }
   };
 
-  // Auto-fetch passage matching user's selected level on mount
   useEffect(() => {
     fetchPassage(false);
   }, [selectedLevel]);
@@ -121,16 +129,26 @@ export default function ReadingPracticeViewer({
             </h2>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Real-world Japanese notices, chats & situational passages
+            {furiganaMode === "PEEK"
+              ? "Hover or tap any Kanji word to peek its reading"
+              : "Real-world Japanese notices, chats & situational passages"}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setShowFurigana(!showFurigana)}
-            className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition"
+            onClick={cycleFuriganaMode}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition border ${
+              furiganaMode === "PEEK"
+                ? "bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100"
+                : furiganaMode === "ON"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                  : "bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200"
+            }`}
           >
-            👁️ {showFurigana ? "Furigana On" : "Furigana Off"}
+            {furiganaMode === "PEEK" && "👀 Peek Kana"}
+            {furiganaMode === "ON" && "👁️ Kana On"}
+            {furiganaMode === "OFF" && "🙈 Kana Off"}
           </button>
           <button
             onClick={() => fetchPassage(true)}
@@ -166,9 +184,9 @@ export default function ReadingPracticeViewer({
                   <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
                     {passage.passage_type}
                   </span>
-                  <h3 className="text-lg font-bold text-gray-900">
+                  <h3 className="text-lg font-bold text-gray-900 leading-[2.2]">
                     {passage.title_ja
-                      ? renderFuriganaText(passage.title_ja, showFurigana)
+                      ? renderFuriganaText(passage.title_ja, furiganaMode)
                       : passage.title_en}
                   </h3>
                   <p className="text-xs text-gray-500">{passage.title_en}</p>
@@ -185,8 +203,8 @@ export default function ReadingPracticeViewer({
               </div>
 
               {/* JAPANESE TEXT */}
-              <div className="bg-slate-50 p-5 rounded-xl text-gray-900 leading-relaxed text-base border border-slate-200 whitespace-pre-line">
-                {renderFuriganaText(passage.content_ja, showFurigana)}
+              <div className="bg-slate-50 p-5 rounded-xl text-gray-900 leading-[2.4] text-base border border-slate-200 whitespace-pre-line">
+                {renderFuriganaText(passage.content_ja, furiganaMode)}
               </div>
 
               {showTranslation && passage.content_en && (
