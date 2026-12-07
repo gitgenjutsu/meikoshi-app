@@ -9,6 +9,7 @@ import ClassroomDrillsHub from "@/components/ClassroomDrillsHub";
 import FormPracticeDashboard from "@/components/FormPracticeDashboard";
 import ReadingPracticeViewer from "@/components/ReadingPracticeViewer";
 import SentenceScrambleDrill from "@/components/SentenceScrambleDrill";
+import Link from "next/link";
 
 type JLPTLevel = "N5" | "N4" | "N3" | "N2" | "N1";
 type PracticeMode = "VOCABULARY" | "KANJI" | "GRAMMAR" | "FULL_EXAM";
@@ -223,9 +224,27 @@ function PracticePageContent() {
             {/* STEP 1: SELECT LEVEL */}
             {!selectedLevel && (
               <div>
-                <p className="text-center text-gray-600 mb-6">
-                  Select your target JLPT level to begin
-                </p>
+                <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
+                  <Link
+                    href="/"
+                    className="group inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-gray-50 text-gray-700 hover:text-gray-900 border border-gray-200 hover:border-gray-300 rounded-xl text-xs font-semibold shadow-sm transition self-start sm:self-auto"
+                  >
+                    <span className="text-sm leading-none transition-transform duration-150 group-hover:-translate-x-0.5">
+                      &larr;
+                    </span>
+                    <span>Back to Home</span>
+                  </Link>
+
+                  <p className="text-sm font-medium text-gray-600 text-center">
+                    Select your target JLPT level to begin
+                  </p>
+
+                  {/* Empty spacer on desktop so the prompt text stays perfectly centered */}
+                  <div
+                    className="hidden sm:block w-[118px]"
+                    aria-hidden="true"
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
                   {JLPT_LEVELS.map((item) => {
                     return (
