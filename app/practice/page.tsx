@@ -10,6 +10,7 @@ import FormPracticeDashboard from "@/components/FormPracticeDashboard";
 import ReadingPracticeViewer from "@/components/ReadingPracticeViewer";
 import SentenceScrambleDrill from "@/components/SentenceScrambleDrill";
 import Link from "next/link";
+import ListeningPracticeViewer from "@/components/ListeningPracticeViewer";
 
 type JLPTLevel = "N5" | "N4" | "N3" | "N2" | "N1";
 type PracticeMode = "VOCABULARY" | "KANJI" | "GRAMMAR" | "FULL_EXAM";
@@ -19,7 +20,8 @@ type ViewState =
   | "CONJUGATIONS_HUB"
   | "QUIZ"
   | "READING_HUB"
-  | "SCRAMBLE_HUB";
+  | "SCRAMBLE_HUB"
+  | "LISTENING_HUB";
 
 interface LevelConfig {
   level: JLPTLevel;
@@ -331,6 +333,19 @@ function PracticePageContent() {
                       Master particle order & {selectedLevel} grammar structure
                     </p>
                   </button>
+
+                  {/* <button
+                    onClick={() => setView("LISTENING_HUB")}
+                    className="p-5 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-xl hover:border-amber-500 hover:shadow-md transition text-left"
+                  >
+                    <div className="text-xl mb-1">🎧</div>
+                    <h3 className="font-bold text-amber-900">
+                      Listening Comprehension
+                    </h3>
+                    <p className="text-xs text-amber-700 mt-1">
+                      Multi-speaker audio dialogues & spoiler-free script reveal
+                    </p>
+                  </button> */}
                 </div>
               </div>
             )}
@@ -365,6 +380,13 @@ function PracticePageContent() {
             onClose={() => setView("MAIN")}
           />
         )}
+
+        {/* {view === "LISTENING_HUB" && selectedLevel && (
+          <ListeningPracticeViewer
+            selectedLevel={selectedLevel}
+            onClose={() => setView("MAIN")}
+          />
+        )} */}
 
         {/* VIEW 5: ACTIVE MULTIPLE CHOICE QUIZ */}
         {view === "QUIZ" && questions.length > 0 && !quizFinished && (
