@@ -328,7 +328,7 @@ export default function HomePage() {
         </section>
 
         {/* LEVEL SELECTOR */}
-        {/* <section className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+        <section className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-800">
               Select Level to Begin Practice
@@ -352,16 +352,14 @@ export default function HomePage() {
                 <span className="text-xs font-semibold text-slate-700">
                   {item.label}
                 </span>
-                <span className="text-[11px] text-slate-400">
-                  Practice Drills
-                </span>
+                <span className="text-[11px] text-slate-400">{item.badge}</span>
               </button>
             ))}
           </div>
-        </section> */}
+        </section>
 
         {/* STUDY MODES PREVIEW */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {STUDY_MODES.map((mode) => (
             <Link
               key={mode.title}
@@ -381,7 +379,7 @@ export default function HomePage() {
               </div>
             </Link>
           ))}
-        </section>
+        </section> */}
         <OfficialNoticeBanner />
       </div>
     </main>
